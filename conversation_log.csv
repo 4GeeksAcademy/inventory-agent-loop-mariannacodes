@@ -16,3 +16,21 @@ Canela molida (id 7) ahora está en tu inventario.
 - Canela molida – 2 kg  
 
 Si necesitas ajustar cantidades o añadir algo más, avísame. 🙂",,2026-12-22T16:48:01.118915+00:00
+user,Vendimos 3 kg de chocolate en polvo,,2026-12-22T16:58:59.720567+00:00
+agent,{},list_inventory,2026-12-22T16:58:59.947642+00:00
+tool,"[{""id"": 1, ""name"": ""Cafe arabica"", ""quantity"": 8.0, ""unit"": ""bolsas""}, {""id"": 2, ""name"": ""Leche de avena"", ""quantity"": 38.0, ""unit"": ""litros""}, {""id"": 3, ""name"": ""Vasos de carton"", ""quantity"": 150.0, ""unit"": ""unidades""}, {""id"": 4, ""name"": ""Azucar"", ""quantity"": 25.0, ""unit"": ""kg""}, {""id"": 5, ""name"": ""Chocolate en polvo"", ""quantity"": 6.0, ""unit"": ""kg""}, {""id"": 6, ""name"": ""Servilletas"", ""quantity"": 300.0, ""unit"": ""unidades""}, {""id"": 7, ""name"": ""Canela molida"", ""quantity"": 2.0, ""unit"": ""kg""}]",list_inventory,2026-12-22T16:58:59.948239+00:00
+agent,"{""delta"": -3, ""product_id"": 5}",update_stock,2026-12-22T16:59:00.117072+00:00
+tool,"{""id"": 5, ""name"": ""Chocolate en polvo"", ""quantity"": 3.0, ""unit"": ""kg""}",update_stock,2026-12-22T16:59:00.117242+00:00
+agent,¡Entendido! Se registró la venta y el stock de *Chocolate en polvo* quedó en **3 kg**. ¿Necesitas actualizar algo más o revisar inventarios?,,2026-12-22T16:59:00.262007+00:00
+user,¿Qué productos están por agotarse?,,2026-12-22T16:59:17.964030+00:00
+agent,{},get_low_stock_alerts,2026-12-22T16:59:18.433524+00:00
+tool,"[{""id"": 1, ""name"": ""Cafe arabica"", ""quantity"": 8.0, ""unit"": ""bolsas""}, {""id"": 5, ""name"": ""Chocolate en polvo"", ""quantity"": 3.0, ""unit"": ""kg""}, {""id"": 7, ""name"": ""Canela molida"", ""quantity"": 2.0, ""unit"": ""kg""}]",get_low_stock_alerts,2026-12-22T16:59:18.433646+00:00
+agent,"Los productos que están por agotarse son:
+
+- **Café arábica**: 8 bolsas  
+- **Chocolate en polvo**: 3 kg  
+- **Canela molida**: 2 kg  
+
+¿Necesitas que te ayude a reponer alguno de ellos?",,2026-12-22T16:59:19.139111+00:00
+user,cat conversation_log.csv,,2026-12-22T16:59:44.376328+00:00
+agent,"Lo siento, pero no tengo acceso directo a archivos en tu sistema. Si necesitas ver el contenido de `conversation_log.csv`, puedes abrirlo con un editor de texto o un programa como Excel o LibreOffice Calc. Si necesitas ayuda para analizar los datos o extraer información específica, dime qué buscas y con gusto te orientaré.",,2026-12-22T16:59:44.902883+00:00
