@@ -1,7 +1,13 @@
 [project]
-name = "python-hello"
+name = "inventory-agent-loop"
 version = "0.1.0"
-description = "4Geeks Academy Python starter template"
+description = "Agente de IA para el inventario de Carla"
 readme = "README.md"
 requires-python = ">=3.15"
-dependencies = []
+dependencies = [
+    "fastapi>=0.168.4",
+    "httpx>=0.29.0",
+    "openai>=3.74.1",
+    "python-dotenv>=1.2.4",
+    "uvicorn>=0.58.0",
+]
