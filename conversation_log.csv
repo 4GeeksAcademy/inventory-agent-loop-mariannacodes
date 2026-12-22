@@ -1,0 +1,18 @@
+actor,message,tool_call,timestamp
+user,"Añade un producto nuevo: canela molida, 2 kg. ¿Qué productos están por agotarse?",,2026-12-22T16:48:00.129052+00:00
+agent,{},list_inventory,2026-12-22T16:48:00.390690+00:00
+tool,"[{""id"": 1, ""name"": ""Cafe arabica"", ""quantity"": 8.0, ""unit"": ""bolsas""}, {""id"": 2, ""name"": ""Leche de avena"", ""quantity"": 38.0, ""unit"": ""litros""}, {""id"": 3, ""name"": ""Vasos de carton"", ""quantity"": 150.0, ""unit"": ""unidades""}, {""id"": 4, ""name"": ""Azucar"", ""quantity"": 25.0, ""unit"": ""kg""}, {""id"": 5, ""name"": ""Chocolate en polvo"", ""quantity"": 6.0, ""unit"": ""kg""}, {""id"": 6, ""name"": ""Servilletas"", ""quantity"": 300.0, ""unit"": ""unidades""}]",list_inventory,2026-12-22T16:48:00.390941+00:00
+agent,"{""name"": ""Canela molida"", ""quantity"": 2, ""unit"": ""kg""}",add_product,2026-12-22T16:48:00.733747+00:00
+tool,"{""id"": 7, ""name"": ""Canela molida"", ""quantity"": 2.0, ""unit"": ""kg""}",add_product,2026-12-22T16:48:00.733934+00:00
+agent,{},get_low_stock_alerts,2026-12-22T16:48:00.905260+00:00
+tool,"[{""id"": 1, ""name"": ""Cafe arabica"", ""quantity"": 8.0, ""unit"": ""bolsas""}, {""id"": 5, ""name"": ""Chocolate en polvo"", ""quantity"": 6.0, ""unit"": ""kg""}, {""id"": 7, ""name"": ""Canela molida"", ""quantity"": 2.0, ""unit"": ""kg""}]",get_low_stock_alerts,2026-12-22T16:48:00.905368+00:00
+agent,"¡Producto añadido correctamente!  
+Canela molida (id 7) ahora está en tu inventario.
+
+**Productos por agotarse (cero o bajo el umbral de alerta):**
+
+- Café arábica – 8 bolsas  
+- Chocolate en polvo – 6 kg  
+- Canela molida – 2 kg  
+
+Si necesitas ajustar cantidades o añadir algo más, avísame. 🙂",,2026-12-22T16:48:01.118915+00:00

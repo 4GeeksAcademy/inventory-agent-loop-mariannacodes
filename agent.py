@@ -1,8 +1,11 @@
 """Agente manual de inventario para la tienda de Carla; no usa frameworks de agentes."""
 
 import json
+import csv
 import os
 import sys
+from datetime import datetime, timezone
+from pathlib import Path
 from typing import Any
 
 import httpx
@@ -15,6 +18,8 @@ API_URL = os.getenv("API_URL", "http://127.0.0.1:8000").rstrip("/")
 GROQ_API_KEY = os.getenv("GROQ_API_KEY")
 GROQ_MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-20b")
 MAX_ITERATIONS = 8
+CONVERSATION_LOG = Path(__file__).resolve().parent / "conversation_log.csv"
+LOG_FIELDS = ("actor", "message", "tool_call", "timestamp")
 
 SYSTEM_PROMPT = """Eres el asistente de inventario de Carla, dueña de una tienda de suministros para cafeterías con dos locales.
 Responde siempre en español, de forma breve, clara, conversacional y amable. Nunca inventes productos, cantidades ni resultados: consulta la API antes de responder sobre el inventario o confirmar cambios.
@@ -84,6 +89,24 @@ TOOLS = [
 TOOL_FUNCTIONS = {tool["function"]["name"] for tool in TOOLS}
 
 
+def log_event(actor: str, message: str, tool_call: str = "") -> None:
+    """Añade un evento al CSV, crea cabecera solo para un archivo nuevo/vacío y fuerza escritura."""
+    file_exists_and_has_content = CONVERSATION_LOG.exists() and CONVERSATION_LOG.stat().st_size > 0
+    with CONVERSATION_LOG.open("a", newline="", encoding="utf-8") as file:
+        writer = csv.DictWriter(file, fieldnames=LOG_FIELDS)
+        if not file_exists_and_has_content:
+            writer.writeheader()
+        writer.writerow(
+            {
+                "actor": actor,
+                "message": message,
+                "tool_call": tool_call,
+                "timestamp": datetime.now(timezone.utc).isoformat(),
+            }
+        )
+        file.flush()
+
+
 def execute_tool(name: str, arguments: dict[str, Any], client: httpx.Client) -> str:
     """Ejecuta una herramienta contra la API y devuelve siempre un resultado textual."""
     try:
@@ -126,6 +149,7 @@ def run_agent_turn(user_message: str, messages: list[dict[str, Any]], api_client
 
     # OBSERVAR: añade el mensaje del usuario al historial de la sesión.
     messages.append({"role": "user", "content": user_message})
+    log_event("user", user_message)
 
     for _ in range(MAX_ITERATIONS):
         # PENSAR: envía al LLM el historial completo y las herramientas disponibles.
@@ -154,13 +178,20 @@ def run_agent_turn(user_message: str, messages: list[dict[str, Any]], api_client
         # ACTUAR: ejecuta cada llamada a herramienta mediante la API REST.
         if assistant_message.tool_calls:
             for tool_call in assistant_message.tool_calls:
+                tool_name = tool_call.function.name
+                raw_arguments = tool_call.function.arguments or "{}"
                 try:
-                    arguments = json.loads(tool_call.function.arguments or "{}")
+                    arguments = json.loads(raw_arguments)
                     if not isinstance(arguments, dict):
                         raise ValueError("Los argumentos de la herramienta deben ser un objeto JSON")
-                    result = execute_tool(tool_call.function.name, arguments, api_client)
+                    arguments_json = json.dumps(arguments, ensure_ascii=False)
+                    result = execute_tool(tool_name, arguments, api_client)
                 except (json.JSONDecodeError, TypeError, ValueError) as exc:
+                    arguments_json = raw_arguments
                     result = json.dumps({"error": f"Argumentos inválidos para la herramienta: {exc}"}, ensure_ascii=False)
+
+                log_event("agent", arguments_json, tool_name)
+                log_event("tool", result, tool_name)
 
                 # ACTUALIZAR: registra el resultado, enlazado al tool_call_id correspondiente.
                 messages.append(
@@ -170,9 +201,13 @@ def run_agent_turn(user_message: str, messages: list[dict[str, Any]], api_client
             continue
 
         # Respuesta final del LLM, sin tool_calls.
-        return assistant_message.content or "No pude generar una respuesta. ¿Puedes intentarlo de nuevo?"
+        final_answer = assistant_message.content or "No pude generar una respuesta. ¿Puedes intentarlo de nuevo?"
+        log_event("agent", final_answer)
+        return final_answer
 
-    return "No pude completar la solicitud tras varias consultas. ¿Puedes reformularla o intentarlo de nuevo?"
+    final_answer = "No pude completar la solicitud tras varias consultas. ¿Puedes reformularla o intentarlo de nuevo?"
+    log_event("agent", final_answer)
+    return final_answer
 
 
 def main() -> None:
